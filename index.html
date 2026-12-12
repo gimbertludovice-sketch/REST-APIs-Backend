@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stage 03 | 3D Live-Animated Fullstack REST API & Backend</title>
+  <style>
+    :root {
+      --bg-void: #030408;
+      --bg-panel: rgba(9, 12, 24, 0.78);
+      --bg-card: rgba(14, 18, 36, 0.86);
+      --red-neon: #ff2255;
+      --red-deep: #8f0828;
+      --red-glow: rgba(255, 34, 85, 0.45);
+      --blue-neon: #00e5ff;
+      --blue-deep: #005b8f;
+      --blue-glow: rgba(0, 229, 255, 0.45);
+      --text-main: #f4f7ff;
+      --text-muted: #8ea0c9;
+      --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      --font-mono: "Cascadia Code", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-void);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      perspective: 1600px;
+      position: relative;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    /* =========================================================
+       LIVE 3D CSS ANIMATED STAGE (GRID + DUAL RINGS + PARTICLES)
+       ========================================================= */
+    .live-stage-3d {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 15% 22%, rgba(255, 34, 85, 0.18), transparent 46%),
+        radial-gradient(circle at 85% 78%, rgba(0, 229, 255, 0.18), transparent 46%),
+        #030408;
+    }
+
+    /* Infinite Moving 3D Cyber-Grid Floor */
+    .cyber-grid-3d {
+      position: absolute;
+      width: 240%;
+      height: 240%;
+      top: -45%;
+      left: -70%;
+      background-image:
+        linear-gradient(to right, rgba(0, 229, 255, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 34, 85, 0.12) 1px, transparent 1px);
+      background-size: 56px 56px;
+      transform: rotateX(70deg) translateZ(-140px);
+      animation: gridScroll3D 10s linear infinite;
+    }
+
+    @keyframes gridScroll3D {
+      0% { transform: rotateX(70deg) translateY(0) translateZ(-140px); }
+      100% { transform: rotateX(70deg) translateY(56px) translateZ(-140px); }
+    }
+
+    /* 3D Rotating Dual Gyroscope Rings */
+    .gyro-ring {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      transform-style: preserve-3d;
+    }
+
+    .ring-red {
+      width: 520px;
+      height: 520px;
+      top: -110px;
+      left: -110px;
+      border: 2px dashed rgba(255, 34, 85, 0.35);
+      box-shadow: 0 0 40px rgba(255, 34, 85, 0.2), inset 0 0 30px rgba(255, 34, 85, 0.15);
+      animation: spinGyroRed 22s linear infinite;
+    }
+
+    .ring-blue {
+      width: 580px;
+      height: 580px;
+      bottom: -140px;
+      right: -130px;
+      border: 2px dashed rgba(0, 229, 255, 0.35);
+      box-shadow: 0 0 40px rgba(0, 229, 255, 0.2), inset 0 0 30px rgba(0, 229, 255, 0.15);
+      animation: spinGyroBlue 26s linear infinite reverse;
+    }
+
+    @keyframes spinGyroRed {
+      0% { transform: rotateX(55deg) rotateY(-25deg) rotateZ(0deg); }
+      100% { transform: rotateX(55deg) rotateY(-25deg) rotateZ(360deg); }
+    }
+
+    @keyframes spinGyroBlue {
+      0% { transform: rotateX(-55deg) rotateY(25deg) rotateZ(0deg); }
+      100% { transform: rotateX(-55deg) rotateY(25deg) rotateZ(360deg); }
+    }
+
+    /* Floating Ambient Energy Orbs */
+    .energy-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.52;
+      animation: orbDrift 9s ease-in-out infinite alternate;
+    }
+
+    .orb-r {
+      width: 340px;
+      height: 340px;
+      background: var(--red-neon);
+      top: 8%;
+      left: 6%;
+    }
+
+    .orb-b {
+      width: 380px;
+      height: 380px;
+      background: var(--blue-neon);
+      bottom: 8%;
+      right: 6%;
+      animation-delay: -4.5s;
+    }
+
+    @keyframes orbDrift {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(40px, -35px, 50px) scale(1.15); }
+    }
+
+    /* Rising Data Sparks */
+    .sparks span {
+      position: absolute;
+      bottom: -20px;
+      width: 4px;
+      height: 18px;
+      border-radius: 999px;
+      opacity: 0.7;
+      animation: riseSpark 8s linear infinite;
+    }
+
+    .sparks span:nth-child(1) { left: 12%; background: var(--red-neon); box-shadow: 0 0 12px var(--red-neon); animation-duration: 7s; }
+    .sparks span:nth-child(2) { left: 28%; background: var(--blue-neon); box-shadow: 0 0 12px var(--blue-neon); animation-duration: 9s; animation-delay: 2s; }
+    .sparks span:nth-child(3) { left: 49%; background: var(--red-neon); box-shadow: 0 0 12px var(--red-neon); animation-duration: 6.5s; animation-delay: 1s; }
+    .sparks span:nth-child(4) { left: 71%; background: var(--blue-neon); box-shadow: 0 0 12px var(--blue-neon); animation-duration: 8.5s; animation-delay: 3s; }
+    .sparks span:nth-child(5) { left: 88%; background: var(--red-neon); box-shadow: 0 0 12px var(--red-neon); animation-duration: 7.5s; animation-delay: 4s; }
+
+    @keyframes riseSpark {
+      0% { transform: translateY(0) scaleY(1); opacity: 0; }
+      15% { opacity: 0.85; }
+      85% { opacity: 0.85; }
+      100% { transform: translateY(-105vh) scaleY(1.6); opacity: 0; }
+    }
+
+    /* =========================================================
+       3D CONTAINER, HEADER & REACTIVE HUD
+       ========================================================= */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      transform-style: preserve-3d;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+      padding: 1.5rem 2rem;
+      margin-bottom: 2rem;
+      background: var(--bg-panel);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow:
+        -10px 0 32px rgba(255, 34, 85, 0.22),
+        10px 0 32px rgba(0, 229, 255, 0.22),
+        0 24px 50px rgba(0, 0, 0, 0.72);
+      position: relative;
+      overflow: hidden;
+      animation: floatHeader 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatHeader {
+      0% { transform: translateY(0px) translateZ(10px); }
+      100% { transform: translateY(-4px) translateZ(18px); }
+    }
+
+    /* Animated Dual-Color Laser Border Top */
+    header::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--red-neon), #a855f7, var(--blue-neon), var(--red-neon));
+      background-size: 300% 100%;
+      animation: laserSweep 4s linear infinite;
+    }
+
+    @keyframes laserSweep {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 300% 50%; }
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    /* 3D Spinning Core Cube Emblem */
+    .cube-scene {
+      width: 48px;
+      height: 48px;
+      perspective: 400px;
+      flex-shrink: 0;
+    }
+
+    .cube-3d {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      animation: rotateCube3D 9s linear infinite;
+    }
+
+    .cube-face {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      border: 1.5px solid var(--blue-neon);
+      background: linear-gradient(135deg, rgba(255, 34, 85, 0.28), rgba(0, 229, 255, 0.28));
+      box-shadow: inset 0 0 12px rgba(0, 229, 255, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .face-front  { transform: rotateY(0deg) translateZ(24px); }
+    .face-back   { transform: rotateY(180deg) translateZ(24px); border-color: var(--red-neon); }
+    .face-right  { transform: rotateY(90deg) translateZ(24px); }
+    .face-left   { transform: rotateY(-90deg) translateZ(24px); border-color: var(--red-neon); }
+    .face-top    { transform: rotateX(90deg) translateZ(24px); }
+    .face-bottom { transform: rotateX(-90deg) translateZ(24px); }
+
+    @keyframes rotateCube3D {
+      0%   { transform: rotateX(-18deg) rotateY(0deg); }
+      100% { transform: rotateX(-18deg) rotateY(360deg); }
+    }
+
+    .badge-3d {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.28rem 0.85rem;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255, 34, 85, 0.24), rgba(0, 229, 255, 0.24));
+      border: 1px solid rgba(0, 229, 255, 0.5);
+      color: #ffffff;
+      margin-bottom: 0.45rem;
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.25);
+    }
+
+    h1 {
+      font-size: 1.95rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #ff5277, #ffffff, #4ce8ff);
+      -webkit-background-clip: text;
+      background-clip: border-box;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-top: 0.15rem;
+    }
+
+    /* 3D Auth HUD Pill */
+    .auth-hud {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      padding: 0.85rem 1.25rem;
+      border-radius: 14px;
+      background: rgba(5, 8, 18, 0.9);
+      border: 1px solid var(--red-neon);
+      box-shadow: 0 0 24px var(--red-glow), inset 0 0 14px rgba(255, 34, 85, 0.18);
+      transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .auth-hud.authenticated {
+      border-color: var(--blue-neon);
+      box-shadow: 0 0 28px var(--blue-glow), inset 0 0 16px rgba(0, 229, 255, 0.2);
+    }
+
+    .pulse-core {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--red-neon);
+      box-shadow: 0 0 14px var(--red-neon);
+      animation: corePulse 1.5s infinite;
+    }
+
+    .auth-hud.authenticated .pulse-core {
+      background: var(--blue-neon);
+      box-shadow: 0 0 16px var(--blue-neon);
+    }
+
+    @keyframes corePulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.6; }
+    }
+
+    /* =========================================================
+       3D INTERACTIVE TILT CARDS WITH LIVE ANIMATED EDGE GLOW
+       ========================================================= */
+    .grid-3d {
+      display: grid;
+      grid-template-columns: 1fr 1.28fr;
+      gap: 1.75rem;
+      transform-style: preserve-3d;
+    }
+
+    @media (max-width: 940px) {
+      .grid-3d {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card-3d {
+      background: var(--bg-card);
+      backdrop-filter: blur(18px);
+      border-radius: 18px;
+      padding: 1.65rem;
+      margin-bottom: 1.75rem;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.68);
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Animated Shimmer Sweep on Hover */
+    .card-3d::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 45%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+      transform: rotate(25deg);
+      transition: left 0.7s ease;
+      pointer-events: none;
+    }
+
+    .card-3d:hover::after {
+      left: 130%;
+    }
+
+    .card-3d.red-accent {
+      border-top: 2px solid rgba(255, 34, 85, 0.65);
+    }
+
+    .card-3d.red-accent:hover {
+      border-color: rgba(255, 34, 85, 0.75);
+      box-shadow: 0 25px 55px rgba(0, 0, 0, 0.78), 0 0 32px rgba(255, 34, 85, 0.28);
+    }
+
+    .card-3d.blue-accent {
+      border-top: 2px solid rgba(0, 229, 255, 0.65);
+    }
+
+    .card-3d.blue-accent:hover {
+      border-color: rgba(0, 229, 255, 0.75);
+      box-shadow: 0 25px 55px rgba(0, 0, 0, 0.78), 0 0 32px rgba(0, 229, 255, 0.28);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 0.9rem;
+      margin-bottom: 1.15rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      transform: translateZ(16px);
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .route-tag {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 0.22rem 0.65rem;
+      border-radius: 6px;
+      background: rgba(0, 229, 255, 0.08);
+      color: var(--blue-neon);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+    }
+
+    .route-tag.red {
+      background: rgba(255, 34, 85, 0.08);
+      color: var(--red-neon);
+      border-color: rgba(255, 34, 85, 0.4);
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+      transform: translateZ(10px);
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: rgba(3, 5, 12, 0.92);
+      border: 1px solid rgba(142, 160, 201, 0.25);
+      color: var(--text-main);
+      padding: 0.7rem 0.9rem;
+      border-radius: 10px;
+      font-family: var(--font-sans);
+      font-size: 0.91rem;
+      transition: all 0.25s ease;
+    }
+
+    textarea {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--blue-neon);
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.28);
+    }
+
+    /* 3D Extruded Tactile Buttons */
+    .btn-row {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      transform: translateZ(14px);
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 0.65rem 1.15rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.1);
+    }
+
+    button:active {
+      transform: translateY(3px);
+    }
+
+    .btn-blue-3d {
+      background: linear-gradient(135deg, #0095ff, #00e5ff);
+      color: #020813;
+      box-shadow: 0 4px 0 var(--blue-deep), 0 10px 22px rgba(0, 229, 255, 0.35);
+    }
+
+    .btn-blue-3d:active {
+      box-shadow: 0 1px 0 var(--blue-deep), 0 4px 10px rgba(0, 229, 255, 0.3);
+    }
+
+    .btn-red-3d {
+      background: linear-gradient(135deg, #d9143c, #ff2255);
+      color: #ffffff;
+      box-shadow: 0 4px 0 var(--red-deep), 0 10px 22px rgba(255, 34, 85, 0.35);
+    }
+
+    .btn-red-3d:active {
+      box-shadow: 0 1px 0 var(--red-deep), 0 4px 10px rgba(255, 34, 85, 0.3);
+    }
+
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.55);
+    }
+
+    .schema-contract {
+      background: linear-gradient(135deg, rgba(255, 34, 85, 0.09), rgba(0, 229, 255, 0.09));
+      border: 1px solid rgba(0, 229, 255, 0.32);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: #c7f3ff;
+      margin-bottom: 1rem;
+    }
+
+    /* HTTP Inspector Console */
+    .endpoint-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: rgba(2, 4, 10, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 0.6rem 0.9rem;
+      border-radius: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      margin-bottom: 1rem;
+    }
+
+    .method-badge {
+      font-weight: 800;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.74rem;
+    }
+
+    .GET { background: rgba(0, 229, 255, 0.2); color: var(--blue-neon); border: 1px solid var(--blue-neon); }
+    .POST { background: rgba(0, 229, 255, 0.25); color: #80f0ff; border: 1px solid #00e5ff; }
+    .PUT { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; border: 1px solid #a855f7; }
+    .DELETE { background: rgba(255, 34, 85, 0.22); color: var(--red-neon); border: 1px solid var(--red-neon); }
+
+    .status-pill {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+
+    .s-ok {
+      background: rgba(0, 229, 255, 0.18);
+      color: var(--blue-neon);
+      border: 1px solid rgba(0, 229, 255, 0.5);
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.28);
+    }
+
+    .s-err {
+      background: rgba(255, 34, 85, 0.18);
+      color: var(--red-neon);
+      border: 1px solid rgba(255, 34, 85, 0.5);
+      box-shadow: 0 0 14px rgba(255, 34, 85, 0.28);
+    }
+
+    pre {
+      background: rgba(2, 4, 10, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.81rem;
+      overflow-x: auto;
+      color: #dbeafe;
+      max-height: 270px;
+      line-height: 1.5;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 0.45rem 0.9rem;
+      font-size: 0.8rem;
+      border-radius: 8px;
+      box-shadow: none;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(90deg, rgba(255, 34, 85, 0.25), rgba(0, 229, 255, 0.25));
+      color: #ffffff;
+      border-color: var(--blue-neon);
+      box-shadow: 0 0 15px rgba(0, 229, 255, 0.2);
+    }
+
+    /* Project Records List */
+    .toolbar {
+      display: flex;
+      gap: 0.6rem;
+      margin-bottom: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .item-card {
+      background: rgba(4, 7, 16, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-left: 4px solid var(--blue-neon);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+      animation: slideIn3D 0.35s ease;
+    }
+
+    @keyframes slideIn3D {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .item-card:hover {
+      transform: translateX(5px) translateZ(8px);
+      border-color: rgba(0, 229, 255, 0.5);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .item-card.archived {
+      border-left-color: var(--red-neon);
+    }
+
+    .item-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #ffffff;
+    }
+
+    .item-meta {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 0.45rem;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      padding: 0.35rem 0.65rem;
+      font-size: 0.73rem;
+      border-radius: 7px;
+      box-shadow: none;
+    }
+
+    /* Live Server Logs */
+    .log-stream {
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      background: rgba(2, 4, 10, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 0.85rem;
+      max-height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .log-line span.ts { color: #64748b; }
+    .log-line span.ok { color: var(--blue-neon); font-weight: 700; }
+    .log-line span.err { color: var(--red-neon); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <!-- LIVE 3D ANIMATED BACKGROUND -->
+  <div class="live-stage-3d">
+    <div class="cyber-grid-3d"></div>
+    <div class="gyro-ring ring-red"></div>
+    <div class="gyro-ring ring-blue"></div>
+    <div class="energy-orb orb-r"></div>
+    <div class="energy-orb orb-b"></div>
+    <div class="sparks">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- 3D FLOATING HEADER -->
+    <header>
+      <div class="header-left">
+        <!-- Spinning 3D CSS Cube -->
+        <div class="cube-scene" aria-hidden="true">
+          <div class="cube-3d">
+            <div class="cube-face face-front">API</div>
+            <div class="cube-face face-back">JWT</div>
+            <div class="cube-face face-right">3D</div>
+            <div class="cube-face face-left">JSON</div>
+            <div class="cube-face face-top">NODE</div>
+            <div class="cube-face face-bottom">REST</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="badge-3d">⚡ Stage 03 • 3D Live Fullstack Architecture</div>
+          <h1>REST APIs &amp; Backend Sandbox</h1>
+          <p class="subtitle">Embedded Node.js Runtime • Strict JSON Schema Engine • JWT Role Auth &amp; Full CRUD</p>
+        </div>
+      </div>
+
+      <div id="authHud" class="auth-hud">
+        <div class="pulse-core"></div>
+        <div>
+          <div id="authLabel" style="font-size: 0.88rem;"><strong>Unauthenticated</strong> (Locked)</div>
+          <div id="tokenPreview" style="font-family: var(--font-mono); font-size: 0.73rem; color: var(--text-muted);">
+            Authorization: Bearer &lt;none&gt;
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid-3d">
+      <!-- LEFT COLUMN -->
+      <div>
+        <!-- 1. JWT Authentication -->
+        <section class="card-3d red-accent tilt-card">
+          <div class="card-header">
+            <h2 class="card-title">🔐 1. JWT Auth Gateway</h2>
+            <span class="route-tag red">POST /api/auth/login</span>
+          </div>
+
+          <div class="form-group">
+            <label for="usernameInput">Operator Username</label>
+            <input type="text" id="usernameInput" value="dev_admin" placeholder="Enter username" />
+          </div>
+
+          <div class="form-group">
+            <label for="roleSelect">Access Role Claim</label>
+            <select id="roleSelect">
+              <option value="admin">admin (GET, POST, PUT, DELETE)</option>
+              <option value="viewer">viewer (Read-Only GET)</option>
+            </select>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn-blue-3d" id="loginBtn">Sign In &amp; Issue JWT</button>
+            <button class="btn-red-3d" id="logoutBtn">Revoke Token</button>
+          </div>
+        </section>
+
+        <!-- 2. JSON Schema Payload Builder -->
+        <section class="card-3d blue-accent tilt-card">
+          <div class="card-header">
+            <h2 class="card-title">🧬 2. JSON Schema Validator</h2>
+            <span class="route-tag">POST /api/projects</span>
+          </div>
+
+          <div class="schema-contract">
+            <strong>Schema Contract (Strict Mode):</strong><br />
+            { "title": "string (min 3)", "stack": "string (min 2)", "status": "draft | active | archived" }
+          </div>
+
+          <div class="form-group">
+            <label for="jsonPayload">JSON Request Payload</label>
+            <textarea id="jsonPayload" rows="6">{
+  "title": "3D Auth Gateway Service",
+  "stack": "Node.js + Express + JWT",
+  "status": "active"
+}</textarea>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn-blue-3d" id="sendPostBtn">POST /api/projects</button>
+            <button class="btn-red-3d" id="testInvalidBtn">Load Invalid JSON</button>
+            <button class="btn-glass" id="fetchAllBtn">GET All</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div>
+        <!-- 3. HTTP Response Inspector -->
+        <section class="card-3d blue-accent tilt-card">
+          <div class="card-header">
+            <h2 class="card-title">📡 3. HTTP Response Inspector</h2>
+            <span id="httpStatusPill" class="status-pill s-ok">200 OK</span>
+          </div>
+
+          <div class="endpoint-bar">
+            <div style="display:flex; align-items:center; gap:0.6rem;">
+              <span id="activeMethod" class="method-badge GET">GET</span>
+              <span id="activeEndpoint">/api/projects</span>
+            </div>
+            <span id="latencyBadge" style="font-size:0.74rem; color: var(--text-muted);">12ms</span>
+          </div>
+
+          <pre id="responseOutput">// Embedded Node.js Virtual Backend ready...</pre>
+        </section>
+
+        <!-- 4. Fullstack Store, Server Logs & Reference Code -->
+        <section class="card-3d red-accent">
+          <div class="tabs">
+            <button class="tab-btn active" data-tab="dbView">Live Database (<span id="recordCount">0</span>)</button>
+            <button class="tab-btn" data-tab="logsView">Server Request Logs</button>
+            <button class="tab-btn" data-tab="nodeCode">Node.js Backend Code</button>
+          </div>
+
+          <!-- TAB 1: Live CRUD Store -->
+          <div id="dbView">
+            <div class="toolbar">
+              <input type="text" id="searchInput" placeholder="Filter by title or stack (GET ?q=)..." style="flex: 1; min-width: 180px;" />
+              <select id="statusFilter" style="width: auto;">
+                <option value="all">All Status</option>
+                <option value="active">active</option>
+                <option value="draft">draft</option>
+                <option value="archived">archived</option>
+              </select>
+              <button class="btn-glass mini-btn" id="resetDbBtn" title="Restore seed records">Reset Seed</button>
+            </div>
+            <div id="recordsList" class="item-list"></div>
+          </div>
+
+          <!-- TAB 2: Server Logs -->
+          <div id="logsView" style="display: none;">
+            <div class="log-stream" id="serverLogs"></div>
+          </div>
+
+          <!-- TAB 3: Node.js Reference Code -->
+          <div id="nodeCode" style="display: none;">
+            <pre><code>// server.js - Stage 03 Production Node.js + Express + Ajv + JWT
+import express from 'express';
+import jwt from 'jsonwebtoken';
+import Ajv from 'ajv';
+
+const app = express();
+const ajv = new Ajv();
+const SECRET = process.env.JWT_SECRET || 'stage03_red_blue_secret';
+app.use(express.json());
+
+const projectSchema = {
+  type: 'object',
+  properties: {
+    title: { type: 'string', minLength: 3 },
+    stack: { type: 'string', minLength: 2 },
+    status: { enum: ['draft', 'active', 'archived'] }
+  },
+  required: ['title', 'stack', 'status'],
+  additionalProperties: false
+};
+const validateProject = ajv.compile(projectSchema);
+
+function authMiddleware(req, res, next) {
+  const header = req.headers.authorization;
+  if (!header?.startsWith('Bearer ')) return res.status(401).json({ error: 'Unauthorized' });
+  try {
+    req.user = jwt.verify(header.split(' ')[1], SECRET);
+    next();
+  } catch {
+    res.status(403).json({ error: 'Invalid Token' });
+  }
+}
+
+app.post('/api/auth/login', (req, res) => {
+  const { username, role } = req.body;
+  const token = jwt.sign({ username, role }, SECRET, { expiresIn: '2h' });
+  res.json({ token, user: { username, role } });
+});
+
+app.get('/api/projects', authMiddleware, (req, res) => res.json({ data: db.projects }));
+
+app.post('/api/projects', authMiddleware, (req, res) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ error: 'Admin required' });
+  if (!validateProject(req.body)) return res.status(400).json({ errors: validateProject.errors });
+  const item = { id: Date.now(), ...req.body, owner: req.user.username };
+  db.projects.unshift(item);
+  res.status(201).json({ data: item });
+});
+
+app.put('/api/projects/:id', authMiddleware, (req, res) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ error: 'Admin required' });
+  // Cycles status: draft -> active -> archived
+});
+
+app.delete('/api/projects/:id', authMiddleware, (req, res) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ error: 'Admin required' });
+  db.projects = db.projects.filter(p => p.id !== Number(req.params.id));
+  res.json({ deleted: true });
+});
+
+app.listen(3000, () => console.log('Stage 03 API running on :3000'));</code></pre>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * STAGE 03 EMBEDDED FULLSTACK BACKEND ENGINE
+     * Virtual REST Router + JWT Auth + JSON Schema Validator + Persistent DB
+     */
+    const DB_KEY = 'stage03_3d_fullstack_db_v3';
+    const AUTH_KEY = 'stage03_3d_jwt_session_v3';
+
+    const SEED_DATA = [
+      { id: 101, title: 'User Identity & JWT Gateway', stack: 'Node.js + Express', status: 'active', owner: 'system', updatedAt: '2026-12-12T08:00:00Z' },
+      { id: 102, title: 'JSON Schema Validation Engine', stack: 'Express + Ajv', status: 'draft', owner: 'system', updatedAt: '2026-12-12T08:00:00Z' },
+      { id: 103, title: 'Rate Limiter & Audit Middleware', stack: 'Node.js + Redis', status: 'archived', owner: 'system', updatedAt: '2026-12-12T08:00:00Z' }
+    ];
+
+    const DB = {
+      read() {
+        const raw = localStorage.getItem(DB_KEY);
+        if (!raw) {
+          this.write(SEED_DATA);
+          return [...SEED_DATA];
+        }
+        return JSON.parse(raw);
+      },
+      write(records) {
+        localStorage.setItem(DB_KEY, JSON.stringify(records));
+      },
+      reset() {
+        this.write(SEED_DATA);
+        return [...SEED_DATA];
+      }
+    };
+
+    let session = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
+
+    function saveSession(newSession) {
+      session = newSession;
+      if (newSession) {
+        localStorage.setItem(AUTH_KEY, JSON.stringify(newSession));
+      } else {
+        localStorage.removeItem(AUTH_KEY);
+      }
+      updateAuthHUD();
+    }
+
+    function signJWT(payload) {
+      const header = btoa(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+      const body = btoa(JSON.stringify({ ...payload, iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + 7200 }));
+      const sig = btoa('red_blue_3d_hmac_secret').replace(/=/g, '').slice(0, 22);
+      return `${header}.${body}.${sig}`;
+    }
+
+    function validateProjectSchema(payload) {
+      const errors = [];
+      const validStatuses = ['draft', 'active', 'archived'];
+
+      if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) {
+        return ['Payload root must be a valid JSON object.'];
+      }
+      if (typeof payload.title !== 'string' || payload.title.trim().length < 3) {
+        errors.push('Property "title" must be a string with at least 3 characters.');
+      }
+      if (typeof payload.stack !== 'string' || payload.stack.trim().length < 2) {
+        errors.push('Property "stack" must be a string with at least 2 characters.');
+      }
+      if (!validStatuses.includes(payload.status)) {
+        errors.push('Property "status" must be one of: "draft", "active", "archived".');
+      }
+      const allowed = ['title', 'stack', 'status'];
+      const extra = Object.keys(payload).filter(k => !allowed.includes(k));
+      if (extra.length > 0) {
+        errors.push(`Strict Schema Violation: unexpected properties [${extra.join(', ')}].`);
+      }
+      return errors;
+    }
+
+    function logRequest(method, path, status) {
+      const logsEl = document.getElementById('serverLogs');
+      const time = new Date().toLocaleTimeString();
+      const cls = status < 300 ? 'ok' : 'err';
+      const line = document.createElement('div');
+      line.className = 'log-line';
+      line.innerHTML = `<span class="ts">[${time}]</span> <strong>${method}</strong> ${path} → <span class="${cls}">${status}</span>`;
+      logsEl.prepend(line);
+    }
+
+    function apiRequest(method, endpoint, body = null) {
+      const start = performance.now();
+      let status = 200;
+      let statusText = 'OK';
+      let responseBody = {};
+
+      if (method === 'POST' && endpoint === '/api/auth/login') {
+        const username = (body?.username || '').trim() || 'dev_admin';
+        const role = body?.role === 'viewer' ? 'viewer' : 'admin';
+        const token = signJWT({ username, role });
+        saveSession({ username, role, token });
+        status = 200;
+        statusText = 'OK';
+        responseBody = {
+          status: 'authenticated',
+          user: { username, role },
+          token,
+          expiresIn: '2h'
+        };
+      }
+      else if (method === 'POST' && endpoint === '/api/auth/logout') {
+        saveSession(null);
+        status = 200;
+        statusText = 'OK';
+        responseBody = { status: 'revoked', message: 'Bearer token invalidated.' };
+      }
+      else if (!session || !session.token) {
+        status = 401;
+        statusText = 'Unauthorized';
+        responseBody = {
+          error: 'Unauthorized',
+          message: 'Missing or expired Authorization: Bearer <token> header. Sign in first.'
+        };
+      }
+      else if (method === 'GET' && endpoint.startsWith('/api/projects')) {
+        const q = document.getElementById('searchInput').value.trim().toLowerCase();
+        const st = document.getElementById('statusFilter').value;
+        let records = DB.read();
+        if (q) {
+          records = records.filter(r => r.title.toLowerCase().includes(q) || r.stack.toLowerCase().includes(q));
+        }
+        if (st !== 'all') {
+          records = records.filter(r => r.status === st);
+        }
+        status = 200;
+        statusText = 'OK';
+        responseBody = {
+          count: records.length,
+          authenticatedAs: session.username,
+          role: session.role,
+          data: records
+        };
+      }
+      else if (method === 'POST' && endpoint === '/api/projects') {
+        if (session.role !== 'admin') {
+          status = 403;
+          statusText = 'Forbidden';
+          responseBody = {
+            error: 'Forbidden',
+            message: 'Role "viewer" has read-only access. Switch role to "admin" and re-issue JWT.'
+          };
+        } else {
+          const violations = validateProjectSchema(body);
+          if (violations.length > 0) {
+            status = 400;
+            statusText = 'Bad Request';
+            responseBody = {
+              error: 'JSONSchemaValidationError',
+              violations
+            };
+          } else {
+            const records = DB.read();
+            const created = {
+              id: Math.floor(200 + Math.random() * 799),
+              title: body.title.trim(),
+              stack: body.stack.trim(),
+              status: body.status,
+              owner: session.username,
+              updatedAt: new Date().toISOString()
+            };
+            records.unshift(created);
+            DB.write(records);
+            status = 201;
+            statusText = 'Created';
+            responseBody = {
+              message: 'Resource validated and saved to backend store.',
+              data: created
+            };
+          }
+        }
+      }
+      else if (method === 'PUT' && endpoint.startsWith('/api/projects/')) {
+        if (session.role !== 'admin') {
+          status = 403;
+          statusText = 'Forbidden';
+          responseBody = { error: 'Forbidden', message: 'Admin role required for PUT updates.' };
+        } else {
+          const id = Number(endpoint.split('/').pop());
+          const records = DB.read();
+          const idx = records.findIndex(r => r.id === id);
+          if (idx === -1) {
+            status = 404;
+            statusText = 'Not Found';
+            responseBody = { error: 'Not Found', message: `Project #${id} does not exist.` };
+          } else {
+            const order = ['draft', 'active', 'archived'];
+            const nextStatus = order[(order.indexOf(records[idx].status) + 1) % order.length];
+            records[idx].status = nextStatus;
+            records[idx].updatedAt = new Date().toISOString();
+            DB.write(records);
+            status = 200;
+            statusText = 'OK';
+            responseBody = {
+              message: `Project #${id} status updated to "${nextStatus}"`,
+              data: records[idx]
+            };
+          }
+        }
+      }
+      else if (method === 'DELETE' && endpoint.startsWith('/api/projects/')) {
+        if (session.role !== 'admin') {
+          status = 403;
+          statusText = 'Forbidden';
+          responseBody = { error: 'Forbidden', message: 'Admin role required to DELETE resources.' };
+        } else {
+          const id = Number(endpoint.split('/').pop());
+          const records = DB.read();
+          const filtered = records.filter(r => r.id !== id);
+          DB.write(filtered);
+          status = 200;
+          statusText = 'OK';
+          responseBody = { message: `Project #${id} permanently deleted.` };
+        }
+      }
+
+      const latency = Math.max(4, Math.round(performance.now() - start + 6));
+      renderInspector(method, endpoint, status, statusText, responseBody, latency);
+      logRequest(method, endpoint, status);
+      renderRecordsList();
+    }
+
+    function renderInspector(method, endpoint, status, statusText, payload, latency) {
+      const mEl = document.getElementById('activeMethod');
+      mEl.textContent = method;
+      mEl.className = `method-badge ${method}`;
+
+      document.getElementById('activeEndpoint').textContent = endpoint;
+      document.getElementById('latencyBadge').textContent = `${latency}ms`;
+
+      const pill = document.getElementById('httpStatusPill');
+      pill.textContent = `${status} ${statusText}`;
+      pill.className = `status-pill ${status < 300 ? 's-ok' : 's-err'}`;
+
+      document.getElementById('responseOutput').textContent = JSON.stringify(payload, null, 2);
+    }
+
+    function updateAuthHUD() {
+      const hud = document.getElementById('authHud');
+      const label = document.getElementById('authLabel');
+      const preview = document.getElementById('tokenPreview');
+
+      if (session && session.token) {
+        hud.classList.add('authenticated');
+        label.innerHTML = `<strong>Authenticated:</strong> ${session.username} <span style="color:var(--blue-neon);">[${session.role}]</span>`;
+        preview.textContent = `Authorization: Bearer ${session.token.slice(0, 30)}...`;
+      } else {
+        hud.classList.remove('authenticated');
+        label.innerHTML = `<strong>Unauthenticated</strong> (Locked)`;
+        preview.textContent = `Authorization: Bearer <none>`;
+      }
+    }
+
+    function renderRecordsList() {
+      const list = document.getElementById('recordsList');
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const st = document.getElementById('statusFilter').value;
+
+      let records = DB.read();
+      document.getElementById('recordCount').textContent = records.length;
+
+      if (q) {
+        records = records.filter(r => r.title.toLowerCase().includes(q) || r.stack.toLowerCase().includes(q));
+      }
+      if (st !== 'all') {
+        records = records.filter(r => r.status === st);
+      }
+
+      if (records.length === 0) {
+        list.innerHTML = `<div style="padding:1rem; text-align:center; color:var(--text-muted); font-size:0.85rem;">No matching records in store.</div>`;
+        return;
+      }
+
+      list.innerHTML = records.map(item => `
+        <div class="item-card ${item.status === 'archived' ? 'archived' : ''}">
+          <div>
+            <div class="item-title">${item.title}</div>
+            <div class="item-meta">
+              #${item.id} • ${item.stack} • 
+              <strong style="color:${item.status === 'active' ? 'var(--blue-neon)' : item.status === 'archived' ? 'var(--red-neon)' : '#c084fc'}">
+                ${item.status.toUpperCase()}
+              </strong> • by ${item.owner}
+            </div>
+          </div>
+          <div class="item-actions">
+            <button class="btn-glass mini-btn" onclick="apiRequest('PUT', '/api/projects/${item.id}')" title="Cycle status">PUT</button>
+            <button class="btn-red-3d mini-btn" onclick="apiRequest('DELETE', '/api/projects/${item.id}')">DELETE</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      apiRequest('POST', '/api/auth/login', {
+        username: document.getElementById('usernameInput').value,
+        role: document.getElementById('roleSelect').value
+      });
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      apiRequest('POST', '/api/auth/logout');
+    });
+
+    document.getElementById('fetchAllBtn').addEventListener('click', () => {
+      apiRequest('GET', '/api/projects');
+    });
+
+    document.getElementById('sendPostBtn').addEventListener('click', () => {
+      const raw = document.getElementById('jsonPayload').value;
+      try {
+        const parsed = JSON.parse(raw);
+        apiRequest('POST', '/api/projects', parsed);
+      } catch (err) {
+        renderInspector('POST', '/api/projects', 400, 'Bad Request', {
+          error: 'JSONSyntaxError',
+          message: err.message
+        }, 3);
+        logRequest('POST', '/api/projects', 400);
+      }
+    });
+
+    document.getElementById('testInvalidBtn').addEventListener('click', () => {
+      document.getElementById('jsonPayload').value = JSON.stringify({
+        title: "No",
+        stack: "",
+        status: "invalid_status",
+        unauthorizedExtraField: 123
+      }, null, 2);
+    });
+
+    document.getElementById('searchInput').addEventListener('input', renderRecordsList);
+    document.getElementById('statusFilter').addEventListener('change', renderRecordsList);
+
+    document.getElementById('resetDbBtn').addEventListener('click', () => {
+      DB.reset();
+      renderRecordsList();
+      logRequest('SYSTEM', '/db/reset', 200);
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.getAttribute('data-tab');
+        document.getElementById('dbView').style.display = target === 'dbView' ? 'block' : 'none';
+        document.getElementById('logsView').style.display = target === 'logsView' ? 'block' : 'none';
+        document.getElementById('nodeCode').style.display = target === 'nodeCode' ? 'block' : 'none';
+      });
+    });
+
+    // 3D Mouse Perspective Tilt on Cards
+    document.querySelectorAll('.tilt-card').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `perspective(1200px) rotateY(${x * 6}deg) rotateX(${-y * 6}deg)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(1200px) rotateY(0deg) rotateX(0deg)';
+      });
+    });
+
+    updateAuthHUD();
+    renderRecordsList();
+    logRequest('BOOT', '/runtime/node-v22', 200);
+  </script>
+</body>
+</html>
